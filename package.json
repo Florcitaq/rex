@@ -1,0 +1,16 @@
+{
+  "name": "tiktok-clone",
+  "version": "1.0.0",
+  "description": "A GitHub Pages TikTok clone with scroll navigation",
+  "main": "app.js",
+  "scripts": {
+    "generate-manifest": "node generate_manifest.js",
+    "serve": "python -m http.server 8000 || npx http-server -p 8000"
+  },
+  "keywords": ["tiktok", "video", "github-pages", "javascript"],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=12.0.0"
+  }
+}

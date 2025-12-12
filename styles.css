@@ -1,0 +1,716 @@
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* App container */
+.app-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    overflow: hidden;
+}
+
+/* Video container */
+.video-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.video-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+}
+
+.video-item.active {
+    z-index: 2;
+}
+
+.video-item.prev {
+    transform: translateY(-100%);
+}
+
+.video-item.next {
+    transform: translateY(100%);
+}
+
+.video-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* Loading spinner */
+.loading-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    display: none;
+}
+
+.loading-spinner.show {
+    display: block;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top: 3px solid #fff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error message */
+.error-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    text-align: center;
+    z-index: 10;
+    display: none;
+    font-size: 16px;
+}
+
+.error-message.show {
+    display: block;
+}
+
+/* Navigation hints */
+.nav-hint {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.nav-hint.top {
+    top: 20px;
+}
+
+.nav-hint.bottom {
+    bottom: 20px;
+}
+
+.nav-hint.show {
+    opacity: 1;
+}
+
+/* Video controls */
+.video-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.video-controls.show {
+    opacity: 1;
+}
+
+.play-pause-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+}
+
+.play-pause-btn:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+.play-pause-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.play-pause-btn.playing svg path {
+    d: path('M6 19h4V5H6v14zm8-14v14h4V5h-4z'); /* Pause icon */
+}
+
+.progress-bar {
+    position: absolute;
+    bottom: 40px;
+    left: 20px;
+    right: 20px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #fff;
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.1s ease;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .nav-hint {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
+    .play-pause-btn {
+        width: 50px;
+        height: 50px;
+    }
+
+    .play-pause-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .video-controls {
+        padding: 15px;
+    }
+
+    .progress-bar {
+        bottom: 30px;
+        left: 15px;
+        right: 15px;
+    }
+}
+
+/* Desktop specific styles */
+@media (min-width: 769px) {
+    .nav-hint {
+        font-size: 13px;
+    }
+
+    /* Custom scrollbar for desktop */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.1);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.5);
+    }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+    .play-pause-btn:hover {
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .nav-hint {
+        background: rgba(255, 255, 255, 0.9);
+        color: #000;
+    }
+
+    .play-pause-btn {
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .play-pause-btn svg {
+        fill: #000;
+    }
+}
+
+/* TikTok-style overlay */
+.tiktok-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.tiktok-overlay > * {
+    pointer-events: auto;
+}
+
+/* Ensure video area is clickable but overlay buttons work */
+.video-item {
+    pointer-events: auto;
+}
+
+.video-item.active {
+    pointer-events: auto;
+}
+
+/* Top tabs */
+.top-tabs {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 12px 0;
+    z-index: 5;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 0;
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.tab-btn.active {
+    color: #fff;
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #fff;
+}
+
+/* Right side action buttons */
+.right-actions {
+    position: absolute;
+    right: 12px;
+    bottom: 70px; /* Positioned above bottom nav bar */
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+    z-index: 5;
+    /* Constrain to not extend beyond bottom nav bar horizontally */
+    max-width: calc(100vw - 24px);
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    transition: transform 0.2s ease;
+}
+
+.action-btn:active {
+    transform: scale(0.9);
+}
+
+.action-btn.like-btn:active svg {
+    fill: #ff0050;
+    transform: scale(1.2);
+    transition: all 0.2s ease;
+}
+
+.action-btn.like-btn.liked svg {
+    fill: #ff0050;
+}
+
+.action-btn.like-btn.liked .action-count {
+    color: #ff0050;
+}
+
+.action-btn svg {
+    width: 32px;
+    height: 32px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.action-count {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.follow-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.follow-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.music-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.music-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.music-note {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Bottom left video info */
+.bottom-left-info {
+    position: absolute;
+    bottom: 70px; /* Positioned above bottom nav bar */
+    left: 12px;
+    right: 80px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    /* Constrain to not extend beyond bottom nav bar horizontally */
+    max-width: calc(100vw - 24px);
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap; /* Keep username and time on one line */
+}
+
+.username {
+    color: #fff !important;
+    font-size: 15px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    visibility: visible;
+    opacity: 1;
+}
+
+.time-ago {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 14px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.video-description {
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.4;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+.hashtags {
+    color: #fff !important;
+    visibility: visible;
+    opacity: 1;
+    display: inline;
+    white-space: nowrap; /* Keep all hashtags on one line */
+}
+
+.music-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-size: 14px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.music-icon {
+    font-size: 16px;
+}
+
+.music-name {
+    font-weight: 500;
+}
+
+/* Bottom navigation bar */
+.bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 6;
+}
+
+.nav-item {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    transition: color 0.2s ease;
+    min-width: 60px;
+}
+
+.nav-item.active {
+    color: #fff;
+}
+
+.nav-item svg {
+    width: 24px;
+    height: 24px;
+}
+
+.nav-item span {
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.nav-item:has(svg:only-child) {
+    padding: 8px;
+}
+
+.nav-item:has(svg:only-child) svg {
+    width: 28px;
+    height: 28px;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .right-actions {
+        right: 8px;
+        bottom: 60px; /* Positioned above bottom nav bar */
+        gap: 20px;
+    }
+
+    .action-btn svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .action-count {
+        font-size: 11px;
+    }
+
+    .follow-btn,
+    .music-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .follow-btn svg,
+    .music-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .bottom-left-info {
+        bottom: 60px; /* Positioned above bottom nav bar */
+        left: 8px;
+        right: 70px;
+        gap: 6px;
+    }
+
+    .username {
+        font-size: 14px;
+    }
+
+    .time-ago,
+    .video-description,
+    .music-info {
+        font-size: 13px;
+    }
+
+    .top-tabs {
+        gap: 30px;
+        padding: 10px 0;
+    }
+
+    .tab-btn {
+        font-size: 15px;
+    }
+
+    .bottom-nav {
+        padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-item {
+        min-width: 50px;
+        padding: 4px 8px;
+    }
+
+    .nav-item svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .nav-item span {
+        font-size: 9px;
+    }
+}
+
+/* Desktop adjustments */
+@media (min-width: 769px) {
+    .bottom-nav {
+        max-width: 600px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 20px 20px 0 0;
+    }
+    
+    /* When viewport is wide enough, constrain elements to nav bar boundaries */
+    /* Nav bar spans from calc(50vw - 300px) to calc(50vw + 300px) */
+    @media (min-width: 1369px) {
+        .right-actions {
+            /* Position at nav bar's right edge - padding */
+            right: calc(50vw - 280px);
+            bottom: 80px;
+        }
+
+        .bottom-left-info {
+            bottom: 80px;
+            /* Start at nav bar's left edge + padding */
+            left: calc(50vw - 300px + 20px);
+            /* End at nav bar's right edge - padding */
+            right: calc(50vw + 300px - 20px);
+            /* Ensure it doesn't exceed nav bar width */
+            max-width: 560px; /* 600px nav bar - 40px total padding */
+            overflow: visible; /* Allow content to be visible */
+            /* Ensure text is visible */
+            visibility: visible;
+            opacity: 1;
+        }
+    }
+    
+    /* When viewport is between 769px and 1368px, nav bar may be smaller or full width */
+    @media (min-width: 769px) and (max-width: 1368px) {
+        .right-actions {
+            right: 20px;
+            bottom: 80px;
+        }
+
+        .bottom-left-info {
+            bottom: 80px;
+            left: 20px;
+            right: 100px;
+            overflow: visible; /* Ensure content is visible */
+        }
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .video-item {
+        transition: none;
+    }
+
+    .nav-hint,
+    .video-controls,
+    .progress-fill {
+        transition: none;
+    }
+
+    .spinner {
+        animation: none;
+    }
+
+    .action-btn,
+    .tab-btn,
+    .nav-item {
+        transition: none;
+    }
+}
