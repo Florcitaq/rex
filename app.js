@@ -2,7 +2,7 @@ class TikTokClone {
     constructor() {
         this.currentIndex = 0;
         this.videos = [];
-        this.isPlaying = false;
+        this.userInteracted = false;
         this.isScrolling = false;
         this.touchStartY = 0;
         this.touchEndY = 0;
@@ -132,22 +132,11 @@ class TikTokClone {
     }
 
     unmuteVideo(videoElement) {
-        // Unmute the video after user interaction
-        if (videoElement.muted) {
+        // Mark that a real user gesture happened, so future autoplay attempts
+        // (including on other videos) are allowed to start with sound.
+        this.userInteracted = true;
+        if (videoElement && videoElement.muted) {
             videoElement.muted = false;
-            console.log('Video unmuted after user interaction');
-        }
-    }
-
-    attemptUnmute(videoElement) {
-        // Try to unmute immediately after autoplay starts
-        // Some browsers allow this after initial user interaction with the page
-        try {
-            videoElement.muted = false;
-            console.log('Video unmuted automatically after autoplay');
-        } catch (error) {
-            console.log('Could not unmute automatically, will unmute on user interaction:', error);
-            // Keep muted, will unmute on user interaction
         }
     }
 
@@ -160,7 +149,7 @@ class TikTokClone {
             const videoElement = document.createElement('video');
             videoElement.preload = 'metadata';
             videoElement.playsInline = true;
-            videoElement.muted = false; // Start unmuted - autoplay may fail but user can interact
+            videoElement.muted = true; // Start muted so autoplay is reliable; unmuted once the user interacts
             videoElement.loop = true;
 
             videoItem.appendChild(videoElement);
@@ -184,6 +173,19 @@ class TikTokClone {
         // Keyboard navigation
         window.addEventListener('keydown', this.handleKeydown.bind(this));
 
+        // Any real gesture unlocks sound for the currently playing video,
+        // and for every video we autoplay into after this point.
+        const markInteracted = () => {
+            const currentVideo = this.videos[this.currentIndex];
+            if (currentVideo) {
+                this.unmuteVideo(currentVideo.element);
+            } else {
+                this.userInteracted = true;
+            }
+        };
+        window.addEventListener('pointerdown', markInteracted, { once: true });
+        window.addEventListener('keydown', markInteracted, { once: true });
+
         // Video controls
         this.playPauseBtn.addEventListener('click', this.togglePlayPause.bind(this));
 
@@ -203,10 +205,14 @@ class TikTokClone {
                 this.updateProgress();
             });
 
-            videoEl.addEventListener('ended', () => {
-                // Loop the video
-                videoEl.currentTime = 0;
-                videoEl.play();
+            // Keep the play/pause button in sync with what the current video
+            // is actually doing, instead of tracking a separate flag that can
+            // drift out of sync when videos change.
+            videoEl.addEventListener('play', () => {
+                if (video.index === this.currentIndex) this.updatePlayPauseButton();
+            });
+            videoEl.addEventListener('pause', () => {
+                if (video.index === this.currentIndex) this.updatePlayPauseButton();
             });
 
             // Click anywhere to play/pause and unmute
@@ -400,47 +406,38 @@ class TikTokClone {
         videoEl.onloadedmetadata = () => {
             video.loaded = true;
             this.hasLocalVideos = true;
-            // Try to play when metadata is loaded
-            if (!this.isPlaying && videoEl.readyState >= 2) {
+            if (videoEl.readyState >= 2) {
                 attemptPlay();
             }
         };
 
-        // Aggressive autoplay - try multiple approaches
+        // Try to play, matching the current sound state. videoEl.paused flips
+        // to false synchronously as soon as play() is called, so checking it
+        // here (rather than a separately-tracked flag) keeps repeat triggers
+        // below from racing each other or from stalling on a stale flag.
         const attemptPlay = () => {
+            if (!videoEl.paused) return;
+
+            videoEl.muted = !this.userInteracted;
             const playPromise = videoEl.play();
 
             if (playPromise !== undefined) {
                 playPromise.then(() => {
-                    this.isPlaying = true;
-                    this.updatePlayPauseButton();
                     this.hideLoading();
                     this.showControls();
-                    console.log('Video started playing with sound');
                 }).catch(error => {
-                    console.log('Play failed, trying muted approach:', error);
-                    // Try muted first, then unmute after playing
-                    videoEl.muted = true;
-                    const mutedPlayPromise = videoEl.play();
-                    if (mutedPlayPromise !== undefined) {
-                        mutedPlayPromise.then(() => {
-                            // Successfully playing muted, now unmute
-                            setTimeout(() => {
-                                videoEl.muted = false;
-                                this.isPlaying = true;
-                                this.updatePlayPauseButton();
-                            }, 100);
-                            this.hideLoading();
-                            this.showControls();
-                            console.log('Video started playing muted, then unmuted');
-                        }).catch(mutedError => {
-                            console.log('Even muted play failed:', mutedError);
-                            this.isPlaying = false;
-                            this.updatePlayPauseButton();
-                            this.hideLoading();
-                            this.showControls();
+                    console.log('Play failed:', error);
+                    if (!videoEl.muted) {
+                        // Sound-on autoplay was blocked; retry muted so the
+                        // video still plays. It'll get unmuted on the next
+                        // user interaction.
+                        videoEl.muted = true;
+                        videoEl.play().catch(mutedError => {
+                            console.log('Muted play also failed:', mutedError);
                         });
                     }
+                    this.hideLoading();
+                    this.showControls();
                 });
             }
         };
@@ -451,21 +448,12 @@ class TikTokClone {
         }
 
         // Also try on multiple events for maximum compatibility
-        videoEl.oncanplay = () => {
-            if (!this.isPlaying) {
-                attemptPlay();
-            }
-        };
-
-        videoEl.onloadeddata = () => {
-            if (!this.isPlaying) {
-                attemptPlay();
-            }
-        };
+        videoEl.oncanplay = attemptPlay;
+        videoEl.onloadeddata = attemptPlay;
 
         // Fallback: try after a short delay
         setTimeout(() => {
-            if (!this.isPlaying && videoEl.readyState >= 2) {
+            if (videoEl.readyState >= 2) {
                 attemptPlay();
             }
         }, 500);
@@ -480,33 +468,25 @@ class TikTokClone {
         // Unmute on play/pause interaction
         this.unmuteVideo(videoEl);
 
-        if (this.isPlaying) {
-            videoEl.pause();
-            this.isPlaying = false;
-        } else {
-            // Try to play and handle promise properly
+        if (videoEl.paused) {
             const playPromise = videoEl.play();
             if (playPromise !== undefined) {
-                playPromise.then(() => {
-                    this.isPlaying = true;
-                }).catch(error => {
+                playPromise.catch(error => {
                     console.log('Play failed on user interaction:', error);
-                    this.isPlaying = false;
+                    this.updatePlayPauseButton();
                 });
-            } else {
-                this.isPlaying = true;
             }
+        } else {
+            videoEl.pause();
         }
 
         this.updatePlayPauseButton();
     }
 
     updatePlayPauseButton() {
-        if (this.isPlaying) {
-            this.playPauseBtn.classList.add('playing');
-        } else {
-            this.playPauseBtn.classList.remove('playing');
-        }
+        const currentVideo = this.videos[this.currentIndex];
+        const isPlaying = !!(currentVideo && currentVideo.element && !currentVideo.element.paused);
+        this.playPauseBtn.classList.toggle('playing', isPlaying);
     }
 
     showPlayButton() {
