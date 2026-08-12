@@ -408,16 +408,33 @@ html, body {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
+    background: linear-gradient(135deg, #111, #7a0cff);
     backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 .follow-btn svg {
-    width: 24px;
-    height: 24px;
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 18px;
+    height: 18px;
+    padding: 2px;
+    border-radius: 50%;
+    background: #ff0050;
+    filter: none;
+}
+
+.person-avatar {
+    line-height: 1;
 }
 
 .music-btn {

@@ -7,6 +7,12 @@ class TikTokClone {
         this.touchStartY = 0;
         this.touchEndY = 0;
         this.scrollThreshold = 50;
+        this.person = {
+            username: 'kingslayer',
+            avatar: 'K',
+            hashtags: '#kingslayer #dota #challenge',
+            music: 'Kingslayer Sound'
+        };
 
         // DOM elements
         this.videoContainer = document.getElementById('videoContainer');
@@ -17,6 +23,10 @@ class TikTokClone {
         this.videoControls = document.getElementById('videoControls');
         this.navHintTop = document.getElementById('navHintTop');
         this.navHintBottom = document.getElementById('navHintBottom');
+        this.personUsername = document.getElementById('personUsername');
+        this.personAvatar = document.getElementById('personAvatar');
+        this.personHashtags = document.getElementById('personHashtags');
+        this.personMusic = document.getElementById('personMusic');
 
         this.init();
     }
@@ -26,11 +36,19 @@ class TikTokClone {
         this.videos = await this.loadVideoManifest();
 
         this.createVideoElements();
+        this.renderPerson();
         this.setupEventListeners();
         this.setupOverlayInteractions();
         this.loadVideo(this.currentIndex);
         // Hide nav hints - we have TikTok overlay now
         this.hideNavHints();
+    }
+
+    renderPerson() {
+        if (this.personUsername) this.personUsername.textContent = this.person.username;
+        if (this.personAvatar) this.personAvatar.textContent = this.person.avatar;
+        if (this.personHashtags) this.personHashtags.textContent = this.person.hashtags;
+        if (this.personMusic) this.personMusic.textContent = this.person.music;
     }
 
     setupOverlayInteractions() {
